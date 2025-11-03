@@ -1,0 +1,750 @@
+/* Base Reset */
+*,
+*::before,
+*::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/*
+    Stylesheet overview
+    - All major variables are defined in :root and overridden via [data-theme="dark"]
+    - Prefer modern CSS features where supported, with fallbacks where practical
+    - This project uses `scroll-margin-top` and `scroll-behavior` to handle internal links
+*/
+
+:root {
+    /* Colors - Light theme default */
+    --primary-hue: 217;
+    --primary-color: hsl(var(--primary-hue) 100% 50%);
+    --bg: hsl(0 0% 100%);
+    --bg-offset: hsl(220 20% 97%);
+    --text: hsl(0 0% 5%);
+    --text-muted: hsl(220 17% 27%);
+    --accent: var(--primary-color);
+    /* Try modern color-mix first; if unsupported, second declaration provides a safe fallback */
+    --accent-dark: color-mix(in hsl, var(--primary-color), black 20%);
+    --accent-dark: #0646C6; /* fallback */
+
+    --focus: color-mix(in hsl, var(--primary-color), transparent 82%);
+    --focus: rgba(11,99,255,0.18); /* fallback */
+    --border: hsl(220 85% 95%);
+    --card-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+
+    /* Layout */
+    --gap: clamp(1rem, 2vw, 1.5rem);
+    --max-width: min(1100px, 95vw);
+    --header-height: 4rem;
+    --radius: 8px;
+
+    /* Transitions */
+    --transition-normal: 0.3s ease;
+}
+
+/* Dark theme variables (system preference) */
+@media (prefers-color-scheme: dark) {
+    :root {
+        /* Dark mode: deeper, higher-contrast palette */
+        --bg: hsl(222 14% 7%);        /* very dark navy background */
+        --bg-offset: hsl(222 14% 9%); /* slightly lighter for subtle panels */
+        --text: hsl(0 0% 96%);        /* near-white for primary text */
+        --text-muted: hsl(220 12% 64%);/* softer muted text in cool gray-blue */
+        --border: hsl(222 14% 18%);   /* subtle dark border */
+        --card-shadow: 0 8px 20px rgba(2,6,23,0.6);
+        --focus: color-mix(in hsl, var(--primary-color), transparent 60%);
+    }
+}
+
+/* Manual dark mode class */
+[data-theme="dark"] {
+    /* Dark mode: deeper, higher-contrast palette (mirrors system preference block) */
+    --bg: hsl(222 14% 7%);
+    --bg-offset: hsl(222 14% 9%);
+    --text: hsl(0 0% 96%);
+    --text-muted: hsl(220 12% 64%);
+    --border: hsl(222 14% 18%);
+    --card-shadow: 0 8px 20px rgba(2,6,23,0.6);
+    --focus: color-mix(in hsl, var(--primary-color), transparent 60%);
+}
+
+/* Smooth scrolling for in-page links */
+html { scroll-behavior: smooth; }
+
+:is(h1,h2,h3,h4,h5,h6,article,section)[id] {
+    /* Leaves space for the fixed header when jumping to an anchor */
+    scroll-margin-top: calc(var(--header-height) + 0.5rem);
+}
+
+/* Temporary focus indicator applied after internal jumps to show the element that received focus */
+.jump-focus {
+    outline: 3px solid var(--accent);
+    outline-offset: 4px;
+    box-shadow: 0 0 0 4px var(--focus);
+    transition: opacity 0.25s ease, box-shadow 0.25s ease;
+}
+
+/* Theme transition: animate background and foreground changes when data-theme toggles */
+body,
+header,
+nav,
+main,
+footer,
+.project-card,
+.about-figure img {
+    background-color: var(--bg);
+    color: var(--text);
+    transition: background-color 320ms ease, color 320ms ease;
+}
+
+/* Also transition border and box-shadow for cards/elements that use vars */
+.project-card,
+.about-figure img {
+    transition: background-color 320ms ease, color 320ms ease, box-shadow 320ms ease, border-color 320ms ease;
+}
+
+/* Respect user preference for reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    body,
+    header,
+    nav,
+    main,
+    footer,
+    .project-card,
+    .about-figure img {
+        transition: none !important;
+    }
+}
+
+/* ===== Lightbox Styles ===== */
+.lightbox-overlay {
+    position: fixed;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0,0,0,0.6);
+    z-index: 2000;
+    padding: 2rem;
+}
+
+.lightbox-overlay.show {
+    display: flex;
+}
+
+.lightbox-panel {
+    max-width: 95vw;
+    max-height: 90vh;
+    background: var(--bg);
+    color: var(--text);
+    border-radius: calc(var(--radius) + 2px);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.lightbox-image {
+    max-width: 100%;
+    max-height: 70vh;
+    display: block;
+}
+
+.lightbox-caption {
+    padding: 0.75rem 1rem;
+    font-size: 0.95rem;
+    color: var(--text-muted);
+}
+
+.lightbox-close {
+    position: absolute;
+    right: 1rem;
+    top: 1rem;
+    background: transparent;
+    border: 0;
+    color: var(--text);
+    font-size: 1.25rem;
+    cursor: pointer;
+}
+
+/* Make sure panel content doesn't trigger scroll bounce on mobile */
+.lightbox-panel { -webkit-overflow-scrolling: auto; }
+
+@media (prefers-reduced-motion: reduce) {
+    .lightbox-overlay, .lightbox-panel { transition: none !important; }
+}
+
+
+/* ===== Header & Navigation Styles ===== */
+.header-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: var(--gap);
+    height: var(--header-height);
+}
+
+.header-controls {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+}
+
+.icon-button {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0.5rem;
+    border-radius: var(--radius);
+    transition: all var(--transition-normal);
+    color: var(--text);
+}
+
+.icon-button:hover {
+    background-color: color-mix(in hsl, var(--text) 10%, transparent);
+}
+
+.icon-button:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+}
+
+#theme-toggle {
+    font-size: 1.2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+}
+
+#theme-toggle .theme-icon {
+    position: absolute;
+    transition: transform var(--transition-normal),
+                opacity var(--transition-normal);
+}
+
+#theme-toggle .theme-icon.light {
+    opacity: 1;
+    transform: rotate(0deg);
+}
+
+#theme-toggle .theme-icon.dark {
+    opacity: 0;
+    transform: rotate(90deg);
+}
+
+[data-theme="dark"] #theme-toggle .theme-icon.light {
+    opacity: 0;
+    transform: rotate(-90deg);
+}
+
+[data-theme="dark"] #theme-toggle .theme-icon.dark {
+    opacity: 1;
+    transform: rotate(0deg);
+}
+
+#menu-toggle {
+    display: none;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0.5rem;
+    transition: opacity var(--transition-normal);
+}
+
+#menu-toggle:hover {
+    opacity: 0.8;
+}
+
+/* ===== About Section ===== */
+.about-grid {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    gap: 1rem;
+    align-items: start;
+    max-width: var(--max-width);
+    margin: 0 auto;
+    padding: 0 var(--gap);
+}
+
+.about-figure {
+    width: 100%;
+}
+
+.about-figure img {
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius);
+    display: block;
+}
+
+.about-content p {
+    margin-bottom: 0.75rem;
+    color: var(--text);
+}
+
+.about-list {
+    list-style: none;
+    padding-left: 0;
+    margin: 0 0 0.75rem 0;
+    color: var(--text-muted);
+}
+
+@media (max-width: 768px) {
+    .about-grid {
+        grid-template-columns: 1fr;
+        text-align: left;
+    }
+    .about-figure {
+        margin: 0 auto 0.75rem auto;
+        width: 140px;
+    }
+}
+
+/* Hamburger Icon with improved accessibility */
+.hamburger-icon {
+    --bar-width: 24px;
+    --bar-height: 2px;
+    --bar-gap: 6px;
+    
+    display: block;
+    width: var(--bar-width);
+    height: var(--bar-height);
+    background-color: var(--text);
+    position: relative;
+    transition: background-color var(--transition-normal);
+}
+
+.hamburger-icon::before,
+.hamburger-icon::after {
+    content: '';
+    position: absolute;
+    width: 100%;
+    height: var(--bar-height);
+    background-color: var(--text);
+    transition: transform var(--transition-normal);
+}
+
+.hamburger-icon::before {
+    transform: translateY(calc(var(--bar-gap) * -1));
+}
+
+.hamburger-icon::after {
+    transform: translateY(var(--bar-gap));
+}
+
+/* Hamburger animation */
+[aria-expanded="true"] .hamburger-icon {
+    background-color: transparent;
+}
+
+[aria-expanded="true"] .hamburger-icon::before {
+    transform: rotate(45deg);
+    top: 0;
+}
+
+[aria-expanded="true"] .hamburger-icon::after {
+    transform: rotate(-45deg);
+    bottom: 0;
+}
+
+@media (max-width: 768px) {
+    #menu-toggle {
+        display: block;
+    }
+
+    #primary-nav {
+        display: none;
+        width: 100%;
+        padding: var(--gap);
+        background-color: var(--bg);
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    }
+
+    #primary-nav.show {
+        display: block;
+    }
+
+    #primary-nav ul {
+        flex-direction: column;
+    }
+
+    #primary-nav ul li {
+        margin: 0.5rem 0;
+    }
+}
+
+/* ===== Base & Utilities ===== */
+:root{
+    /* Blue / Black / White theme with accessible contrasts */
+    --bg: #ffffff;           /* page background — white */
+    --text: #000000;         /* primary text — pure black for max contrast */
+    --muted: #374151;        /* secondary text — dark slate for readable contrast */
+    --accent: #0B63FF;       /* primary brand blue (links, buttons) */
+    --accent-dark: #0646C6;  /* darker blue for hovers/active states */
+    --card: #ffffff;         /* card background — white */
+    --gap: 1rem;
+    --max-width: 1100px;
+    --radius: 8px;
+    --focus: rgba(11,99,255,0.18); /* soft blue focus ring */
+    --border: #E6EEFc;       /* subtle blue-tinted border for separation */
+}
+
+/* keep box-sizing rule unchanged */
+*,
+*::before,
+*::after { box-sizing: border-box }
+
+/* apply accessible text color */
+html,body{
+    height:100%;
+    margin:0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    color: var(--text);
+    background: var(--bg);
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+}
+
+main{
+    max-width:var(--max-width);
+    margin:0 auto;
+    /* Add top padding so page content is not hidden behind the fixed header */
+    padding: calc(var(--header-height) + 1rem) 1.25rem 1.25rem 1.25rem;
+}
+
+/* ===== Header & Navigation (Flexbox) ===== */
+header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:var(--gap);
+    padding:0.75rem 1.25rem;
+    background: linear-gradient(180deg, #ffffff, #F7FBFF);
+    border-bottom: 1px solid var(--border);
+    /* Keep the header fixed to the top of the viewport */
+    position:fixed;
+    left:0;
+    right:0;
+    top:0;
+    width:100%;
+    z-index:1000;
+}
+
+header h1{
+    margin:0;
+    font-size:1.125rem;
+    letter-spacing:0.2px;
+}
+
+nav{
+    display:flex;
+    align-items:center;
+    gap:0.5rem;
+}
+
+/* reset list styling and make nav links horizontal on larger screens */
+nav ul{
+    display:flex;
+    gap:0.25rem;
+    list-style:none;
+    margin:0;
+    padding:0;
+    align-items:center;
+}
+
+nav a{
+    color: var(--accent);
+    text-decoration:none;
+    padding:8px 12px;
+    border-radius:6px;
+    font-weight:500;
+    transition: background-color .15s, color .15s;
+}
+
+nav a:hover,
+nav a:focus{
+    background-color: rgba(11,99,255,0.06); /* subtle blue tint on hover/focus */
+    outline:none;
+}
+
+nav a:focus{
+    box-shadow: 0 0 0 3px var(--focus);
+}
+
+/* ===== Main content layout ===== */
+
+/* Project grid: CSS Grid with responsive column counts */
+.project-grid{
+    display:grid;
+    gap:1rem;
+    grid-template-columns:1fr; /* mobile: single column */
+    margin-top:0.75rem;
+}
+
+/* Project card styling using flex column */
+.project-card{
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding:0.75rem;
+    display:flex;
+    flex-direction:column;
+    gap:0.5rem;
+    box-shadow:0 1px 2px rgba(0,0,0,0.03);
+}
+
+/* Figure & images responsive */
+.project-card figure{
+    margin:0;
+    border-radius:6px;
+    overflow:hidden;
+}
+
+.project-card img{
+    display:block;
+    width:100%;
+    height:auto;
+    object-fit:cover;
+}
+
+/* Project meta */
+.project-card h3{
+    margin:0.25rem 0 0;
+    font-size:1rem;
+}
+
+.project-card p{
+    margin:0;
+    color:var(--muted);
+    font-size:0.95rem;
+}
+
+.tech-list{
+    display:flex;
+    gap:0.5rem;
+    flex-wrap:wrap;
+    margin:0.5rem 0 0;
+    padding:0;
+    list-style:none;
+}
+
+.tech-list li{
+    background:#fff;
+    border:1px solid #EEF6FF;
+    padding:4px 8px;
+    border-radius:999px;
+    font-size:0.8rem;
+    color: var(--muted);
+}
+
+/* Project links */
+.project-links{
+    margin-top:auto; /* push links to the bottom */
+    font-size:0.9rem;
+}
+
+.project-links a{
+    color: var(--accent);
+}
+
+/* ===== Skills & lists ===== */
+.skills-list{
+    display:grid;
+    grid-template-columns:repeat(2, minmax(0,1fr));
+    gap:0.5rem;
+    padding:0;
+    list-style:none;
+}
+
+.skills-list li{
+    background:#fff;
+    border-radius:6px;
+    padding:6px 8px;
+    border:1px solid #f2f2f2;
+    font-size:0.9rem;
+    color:var(--muted);
+}
+
+/* ===== Contact form ===== */
+form{
+    display:flex;
+    flex-direction:column;
+    gap:0.5rem;
+    max-width:640px;
+}
+
+label{
+    font-size:0.95rem;
+    margin-top:0.5rem;
+}
+
+input[type="email"],
+textarea{
+    padding:10px;
+    border:1px solid #ddd;
+    border-radius:6px;
+    font-size:0.95rem;
+    width:100%;
+    background:#fff;
+    resize:vertical;
+}
+
+button[type="submit"]{
+    appearance:none;
+    cursor:pointer;
+    border:0;
+    background:var(--accent);
+    color:#fff;
+    padding:10px 14px;
+    border-radius:6px;
+    font-weight:600;
+    margin-top:0.25rem;
+    transition: background-color .12s, transform .06s;
+}
+
+button[type="submit"]:hover,
+button[type="submit"]:focus{
+    background: var(--accent-dark);
+    transform: translateY(-1px);
+}
+
+/* Accessibility helper visually-hidden */
+.sr-only{
+    position:absolute !important;
+    height:1px;width:1px;
+    overflow:hidden;
+    clip:rect(1px,1px,1px,1px);
+    white-space:nowrap;
+}
+
+/* ===== Footer ===== */
+footer{
+    padding:1rem;
+    text-align:center;
+    color:var(--muted);
+    border-top:1px solid #eee;
+    margin-top:1.5rem;
+}
+
+/* ===== Responsive Breakpoints ===== */
+
+/* Tablet: two-column project grid, nav stays horizontal but with adjusted spacing */
+@media (min-width:600px){
+    .project-grid{
+        grid-template-columns:repeat(2, minmax(0,1fr));
+    }
+
+    .skills-list{
+        grid-template-columns:repeat(3, minmax(0,1fr));
+    }
+
+    nav a{
+        padding:10px 14px;
+    }
+
+    main{
+        padding:1.5rem;
+    }
+}
+
+/* Laptop / Desktop: three-column grid, wider container */
+@media (min-width:900px){
+    :root{
+        --max-width:1200px;
+    }
+
+    .project-grid{
+        grid-template-columns:repeat(3, minmax(0,1fr));
+        gap:1.25rem;
+    }
+
+    header h1{
+        font-size:1.25rem;
+    }
+
+    .skills-list{
+        grid-template-columns:repeat(4, minmax(0,1fr));
+    }
+}
+
+/* Large screens: four columns for projects */
+@media (min-width:1300px){
+    .project-grid{
+        grid-template-columns:repeat(4, minmax(0,1fr));
+    }
+
+    main{
+        padding:2rem;
+    }
+}
+
+/* Small screens adjustments: stack nav vertically and increase tap targets */
+@media (max-width:599px){
+    header{
+        flex-direction:column;
+        align-items:stretch;
+        gap:0.5rem;
+        padding:0.5rem;
+    }
+
+    nav ul{
+        flex-direction:row;
+        overflow:auto;
+        padding:0 0.25rem;
+        gap:0.25rem;
+    }
+
+    nav a{
+        padding:12px;
+        white-space:nowrap;
+    }
+
+    .skills-list{
+        grid-template-columns:1fr;
+    }
+}
+
+/* Utility: make images and figures look consistent across cards */
+figure img{
+    transition:transform .25s ease;
+}
+
+.project-card:hover figure img,
+.project-card:focus-within figure img{
+    transform:scale(1.02);
+}
+
+/* Global focus treatment — visible, blue-tinted ring (keeps good contrast on white) */
+:focus{
+    outline:none;
+    box-shadow: 0 0 0 3px var(--focus);
+    border-radius:6px;
+}
+
+/* ===== Form validation styles ===== */
+.error-message {
+    color: #b00020; /* red error color */
+    font-size: 0.9rem;
+    margin: 0.25rem 0 0.75rem 0;
+}
+
+.input-error {
+    border-color: #b00020;
+    box-shadow: 0 0 0 3px rgba(176,0,32,0.08);
+}
+
+.form-status {
+    margin: 0.5rem 0 0.75rem 0;
+    font-size: 0.95rem;
+}
+
+.form-status.success {
+    color: var(--accent-dark);
+}
+
+.form-status.error {
+    color: #b00020;
+}

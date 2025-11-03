@@ -1,0 +1,269 @@
+<!--
+    File: index.html
+    Purpose: Personal portfolio landing page showcasing projects, skills, and contact form.
+    Author: Joseph Grindrod
+    Date: 2025-11-01
+
+    Overview:
+        This is a single-file static landing page optimized for accessibility and
+        responsive layouts. Interaction behavior is implemented in `script.js` and
+        visual styling is in `styles.css`.
+
+    Structure:
+        - Header: site title, theme toggle, and responsive navigation
+        - Main: About, Projects (cards), Skills, Contact sections
+        - Footer: contact links and copyright
+
+    Key Features:
+        - Responsive hamburger navigation with keyboard and ARIA support
+        - Dark mode (system-aware + persistent user preference)
+        - Smooth internal link scrolling with offset for fixed header
+        - Keyboard accessibility helpers (focus management, Enter/Space activation)
+
+    Accessibility & Testing Notes:
+        - ARIA roles and labels are added at runtime for broader assistive tech support
+        - Interactive non-form controls are made keyboard-focusable where appropriate
+        - Smooth scrolling and scroll-margin are used to avoid header overlap
+        - Test with keyboard-only, screen reader (NVDA/VoiceOver), and color contrast
+
+    Files of interest:
+        - `styles.css` : theming, responsive layout, variables and fallbacks
+        - `script.js`  : theme handling, nav toggle, smooth scrolling, accessibility helpers
+
+    Maintenance / TODO:
+        - Implement server-side or third-party contact form handling
+        - Add project detail modals (keyboard-trappable) for each project card
+        - Consider adding automated tests (Cypress/Playwright) for navigation and focus flows
+        - Document browser support and add polyfills if supporting older browsers
+-->
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <!-- Required metadata -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Descriptive metadata for SEO and social sharing -->
+    <meta name="description" content="A portfolio showcasing my projects and skills as a developer.">
+
+    <!-- Document title and favicon -->
+    <title>My Portfolio — Developer</title>
+    <link rel="icon" href="favicon.ico" type="image/x-icon">
+
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/normalize/8.0.1/normalize.min.css">
+
+    <!--
+      Head script notes:
+        - External JavaScript handles all interactive functionality
+        - DOM manipulation occurs after DOMContentLoaded
+        - Accessibility enhancements and event handlers are in script.js
+    -->
+</head>
+
+<body>
+    <!--
+      Header:
+        - Contains site title and primary navigation.
+        - Nav links are anchor elements that point to in-page sections.
+        - Keep link text meaningful for screen reader users.
+    -->
+    <header>
+        <div class="header-content">
+            <h1>My Portfolio</h1>
+            <div class="header-controls">
+                <button id="theme-toggle" class="icon-button" aria-label="Toggle dark mode">
+                    <span class="theme-icon light" aria-hidden="true">☀️</span>
+                    <span class="theme-icon dark" aria-hidden="true">🌙</span>
+                </button>
+                <button id="menu-toggle" aria-label="Toggle navigation menu" aria-expanded="false">
+                    <span class="hamburger-icon"></span>
+                </button>
+            </div>
+        </div>
+        <nav aria-label="Primary Navigation" id="primary-nav">
+            <ul>
+                <li><a href="#about">About</a></li>
+                <li><a href="#projects">Projects</a></li>
+                <li><a href="#skills">Skills</a></li>
+                <li><a href="#contact">Contact</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!--
+      Keyboard Accessibility:
+        - Handled by script.js
+        - Makes interactive elements focusable
+        - Adds keyboard support for Enter/Space
+        - Excludes native form controls to prevent double-activation
+    -->
+    <main>
+        <!--
+             Consider making project cards keyboard-navigable and providing expanded detail modals for each project.
+        -->
+
+        <!-- About Section: placed before Projects -->
+        <article id="about" aria-labelledby="about-heading">
+            <h2 id="about-heading">About Me</h2>
+            <div class="about-grid">
+                <figure class="about-figure">
+                    <img src="https://picsum.photos/id/1005/200/200" alt="Portrait of John Developer">
+                    <figcaption>John Developer — Full-stack engineer</figcaption>
+                </figure>
+                <div class="about-content">
+                    <p>Hello — I'm John, a full-stack developer who builds accessible, performant web applications. I focus on modern HTML, CSS, and JavaScript with an emphasis on usability and maintainability.</p>
+
+                    <ul class="about-list" aria-label="Key experience and skills">
+                        <li><strong>Role:</strong> Frontend &amp; Backend Developer</li>
+                        <li><strong>Experience:</strong> 5+ years building web applications</li>
+                        <li><strong>Technologies:</strong> HTML5, CSS3, JavaScript (ES6+), Node.js, React</li>
+                        <li><strong>Location:</strong> Remote / San Francisco, CA</li>
+                    </ul>
+
+                    <p>If you'd like to work together or see my resume, <a href="#contact">contact me</a> or <a href="#projects">browse my projects</a>.</p>
+                </div>
+            </div>
+        </article>
+
+        <article id="projects" aria-labelledby="projects-heading">
+            <h2 id="projects-heading">Projects</h2>
+            <div class="project-grid">
+                <!-- Project card: Personal Portfolio -->
+                <article class="project-card">
+                    <figure>
+                        <img class="lightbox-enabled" src="https://picsum.photos/id/1011/400/240" alt="Screenshot of Portfolio Site" data-caption="Personal portfolio — static site">
+                        <figcaption>Personal portfolio — static site</figcaption>
+                    </figure>
+                    <h3>Personal Portfolio</h3>
+                    <p>A responsive, accessible portfolio site showcasing projects and blog posts.</p>
+                    <ul class="tech-list" aria-label="Technologies used">
+                        <li>HTML5</li>
+                        <li>CSS3 / Flexbox</li>
+                        <li>Accessibility (a11y)</li>
+                    </ul>
+                    <p class="project-links">
+                        <a href="#" aria-label="Repository for Personal Portfolio">Repo</a> |
+                        <a href="#" aria-label="Live demo for Personal Portfolio">Live demo</a>
+                    </p>
+                </article>
+
+                <!-- Project card: Task Manager -->
+                <article class="project-card">
+                    <figure>
+                        <img class="lightbox-enabled" src="https://picsum.photos/id/1025/400/240" alt="Screenshot of Task Manager app" data-caption="Task manager with persistence">
+                        <figcaption>Task manager with persistence</figcaption>
+                    </figure>
+                    <h3>Task Manager</h3>
+                    <p>A full-stack todo app with user auth, CRUD tasks, and server-side persistence.</p>
+                    <ul class="tech-list" aria-label="Technologies used">
+                        <li>React</li>
+                        <li>Node.js / Express</li>
+                        <li>MongoDB</li>
+                    </ul>
+                    <p class="project-links">
+                        <a href="#" aria-label="Repository for Task Manager">Repo</a> |
+                        <a href="#" aria-label="Live demo for Task Manager">Live demo</a>
+                    </p>
+                </article>
+
+                <!-- Project card: Weather App -->
+                <article class="project-card">
+                    <figure>
+                        <img class="lightbox-enabled" src="https://picsum.photos/id/1035/400/240" alt="Screenshot of Weather App" data-caption="Weather lookup using external API">
+                        <figcaption>Weather lookup using external API</figcaption>
+                    </figure>
+                    <h3>Weather App</h3>
+                    <p>Lightweight SPA that fetches weather data from a public API and displays forecasts.</p>
+                    <ul class="tech-list" aria-label="Technologies used">
+                        <li>Vanilla JavaScript (ES6+)</li>
+                        <li>Fetch API</li>
+                        <li>Responsive UI</li>
+                    </ul>
+                    <p class="project-links">
+                        <a href="#" aria-label="Repository for Weather App">Repo</a> |
+                        <a href="#" aria-label="Live demo for Weather App">Live demo</a>
+                    </p>
+                </article>
+
+                <!-- Project card: Real-time Chat -->
+                <article class="project-card">
+                    <figure>
+                        <img class="lightbox-enabled" src="https://picsum.photos/id/1062/400/240" alt="Screenshot of Real-time Chat App" data-caption="Real-time messaging with websockets">
+                        <figcaption>Real-time messaging with websockets</figcaption>
+                    </figure>
+                    <h3>Real-time Chat</h3>
+                    <p>A socket-based chat application supporting rooms, typing indicators, and message history.</p>
+                    <ul class="tech-list" aria-label="Technologies used">
+                        <li>Socket.io</li>
+                        <li>Node.js</li>
+                        <li>Redis (pub/sub)</li>
+                    </ul>
+                    <p class="project-links">
+                        <a href="#" aria-label="Repository for Real-time Chat">Repo</a> |
+                        <a href="#" aria-label="Live demo for Real-time Chat">Live demo</a>
+                    </p>
+                </article>
+            </div>
+        </article>
+
+        <!-- Skills Section -->
+        <article id="skills" aria-labelledby="skills-heading">
+            <h2 id="skills-heading">Skills</h2>
+            <ul class="skills-list" aria-label="List of skills">
+                <li>HTML &amp; Semantic Markup</li>
+                <li>CSS / Sass / Responsive Design</li>
+                <li>JavaScript (ES6+)</li>
+                <li>TypeScript</li>
+                <li>React / Redux</li>
+                <li>Node.js &amp; Express</li>
+                <li>RESTful APIs &amp; GraphQL</li>
+                <li>Git &amp; GitHub</li>
+                <li>SQL (PostgreSQL, MySQL)</li>
+                <li>NoSQL (MongoDB)</li>
+                <li>Testing (Jest, Mocha)</li>
+                <li>Docker &amp; Containerization</li>
+                <li>CI/CD (GitHub Actions)</li>
+                <li>Accessibility (a11y) &amp; Performance</li>
+                <li>Agile / Scrum</li>
+            </ul>
+        </article>
+
+        <!-- Contact Section:
+             - For production, replace form action with server-side endpoint or third-party form handler.
+             - Add client-side validation as needed; ensure server validates as well.
+        -->
+        <article id="contact" aria-labelledby="contact-heading">
+            <h2 id="contact-heading">Contact Me</h2>
+            <form id="contact-form" aria-describedby="contact-note" novalidate>
+                <p id="contact-note" class="sr-only">Use this form to contact me. Email address is required.</p>
+
+                <label for="email">Email:</label>
+                <input type="email" id="email" name="email" placeholder="Your email" aria-label="Your email" required>
+                <div class="error-message" id="email-error" aria-live="polite"></div>
+
+                <label for="message">Message:</label>
+                <textarea id="message" name="message" placeholder="Your message" aria-label="Your message" required></textarea>
+                <div class="error-message" id="message-error" aria-live="polite"></div>
+
+                <div id="contact-status" class="form-status" aria-live="polite"></div>
+
+                <button type="submit">Send</button>
+            </form>
+        </article>
+    </main>
+
+    <!-- Footer:
+         - Keep copyright and/or legal links here.
+    -->
+    <footer>
+        <p>&copy; 2025 Your Name</p>
+    </footer>
+
+    <!-- JavaScript -->
+    <script src="script.js" defer></script>
+</body>
+
+</html>
